@@ -6,12 +6,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit("Gunakan form untuk mengirim data.");
 }
 
-// 2. Ambil data POST dengan nilai pengganti string kosong
+// 2. Ambil data POST
 $nama  = $_POST["nama"]  ?? "";
 $email = $_POST["email"] ?? "";
 $pesan = $_POST["pesan"] ?? "";
 
-// 3. Pastikan semua input berupa teks (string)
+// 3. Pastikan semua input berupa teks
 if (!is_string($nama) || !is_string($email) || !is_string($pesan)) {
     http_response_code(400);
     exit("Semua isian harus berupa teks.");
@@ -37,8 +37,22 @@ if ($pesan === "" || mb_strlen($pesan, "UTF-8") > 500) {
     $errors[] = "Pesan wajib diisi, maksimal 500 karakter.";
 }
 
+// 6. Jika lolos validasi, simpan ke database MySQL
 if ($errors) {
     http_response_code(422);
+} else {
+    require_once "koneksi.php";
+
+    $stmt = mysqli_prepare($conn, "INSERT INTO tamu (nama, email, pesan) VALUES (?, ?, ?)");
+    mysqli_stmt_bind_param($stmt, "sss", $nama, $email, $pesan);
+
+    if (!mysqli_stmt_execute($stmt)) {
+        http_response_code(500);
+        exit("Gagal menyimpan data ke database.");
+    }
+
+    mysqli_stmt_close($stmt);
+    mysqli_close($conn);
 }
 ?>
 <!doctype html>
@@ -59,12 +73,12 @@ if ($errors) {
         <?php endforeach; ?>
       </ul>
     <?php else: ?>
-      <h1>Data berhasil diterima</h1>
+      <h1>Data berhasil disimpan</h1>
       <p>Nama: <?= htmlspecialchars($nama, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
       <p>Email: <?= htmlspecialchars($email, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
       <h2>Pesan</h2>
       <p class="pesan"><?= htmlspecialchars($pesan, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
-      <p>Data hanya ditampilkan, tidak disimpan permanen.</p>
+      <p>Data sudah tersimpan permanen di database.</p>
     <?php endif; ?>
 
     <a href="index.php">Kembali ke form</a>

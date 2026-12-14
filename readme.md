@@ -29,5 +29,5 @@ Aplikasi web sederhana untuk menerima tiga input (Nama, Email, Pesan) melalui me
 | W12-05 | Akses langsung `proses.php` lewat address bar (GET) | Ditolak, pesan gunakan form (405) | *(Isi setelah kamu tes)* | L/G |
 
 ## Luaran Akhir
-- **Repository GitHub:** *(isi link repo kamu)*
-- **Video Demonstrasi:** *(isi link YouTube unlisted / Google Drive)*
+- **Repository GitHub:** *(https://github.com/FiqDfreakY/buku-tamu)*
+- **Video Demonstrasi:** **
